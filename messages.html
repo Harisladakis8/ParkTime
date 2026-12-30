@@ -1,0 +1,1 @@
+{% for m in messages %}<div class="bubble {{ 'mine' if m.sender==user.id }}">{{ m.body }}<small>{{ when(m.sent) }}</small></div>{% else %}<p class="empty">{{ t('noChat') }}</p>{% endfor %}

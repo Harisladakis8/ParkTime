@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "ui.html" import icon,price,switch with context %}
+{% block heading %}{{ t('mineListings' if collection=='mine' else 'fav' if collection=='saved' else 'availableSpaces') }}{% endblock %}
+{% block back %}{{ '/profile' if collection else '/' }}{% endblock %}
+{% block content %}
+{% if not collection and items|length>1 %}<nav class="tabs">{% for sort in (['near'] if filters.get('lat') else ['newest'])+['cheap'] %}<a href="{{ url_for('pages.results', q=filters.get('q'), lat=filters.get('lat'), lng=filters.get('lng'), sort=sort) }}" {% if filters.get('sort','newest')==sort %}aria-current="page"{% endif %}>{{ t(sort) }}</a>{% endfor %}</nav>{% endif %}
+<div class="grid">{% for l in items %}<article class="card stack"><a class="spot" href="{{ url_for('pages.detail', listing_id=l.id,start=requested_start or none,end=requested_end or none) }}"><img src="{{ l.photos[0] }}" alt="">
+<span><b>{{ l.title }}</b><small>{{ t(l.kind) }}{% if l.distance is not none %} · {{ l.distance }} km{% endif %}</small>{{ price(l.price) }}</span>{{ icon('chevron') }}</a>
+{% if collection=='mine' %}{{ switch(l,true) }}{% elif l.closed %}<span class="tag closed">{{ t('listingOff') }}</span>{% endif %}</article>
+{% else %}<div class="empty">{{ icon('parking') }}<p>{{ t('noFree' if total_published else 'noPublished') }}</p><a class="primary" href="/publish">{{ t('publish') }}</a></div>{% endfor %}</div>{% endblock %}

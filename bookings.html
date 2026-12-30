@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% from "ui.html" import icon with context %}
+{% block heading %}{{ t('myTrips') }}{% endblock %}
+{% block content %}
+<nav class="tabs">{% for key,count in counts.items() %}<a href="?tab={{ key }}" {% if key==tab %}aria-current="page"{% endif %}>{{ t(key) }}{% if count %} <b>{{ count }}</b>{% endif %}</a>{% endfor %}</nav>
+<div class="grid">{% for b in bookings %}
+{% set hosting = b.owner==user.id %}{% set running = b.state=='active' and b.start<=now %}
+<article class="card stack">
+  <a class="spot" href="/spaces/{{ b.listing }}">
+    {% if b.photos %}<img src="{{ b.photos[0] }}" alt="">{% endif %}
+    <span><b>{{ b.title }}</b><small>{{ icon('date') }}{{ period(b.start,b.end) }}</small>
+    <small>{{ icon('user') }}{{ t('yourSpace') if hosting else t('owner') }} · {{ b.renter_name if hosting else b.owner_name }}</small></span>
+  </a>
+  {% if running %}<progress max="{{ b.end-b.start }}" value="{{ now-b.start }}" aria-label="{{ t('inUse') }}"></progress>{% endif %}
+  <div class="row"><strong class="amount">{{ money(b.total) }}</strong>
+    <span class="tag {{ 'off' if b.state!='active' }}">{{ t('inUse' if running else 'upcoming' if b.state=='active' else b.state) }}</span></div>
+  {% if not b.cancelled and b.end+86400>now %}<div class="actions"><a class="chip" href="/bookings/{{ b.id }}/chat">{{ icon('chat') }}{{ t('chat') }}</a>
+  {% if b.start>now %}<form data-cancel action="/bookings/{{ b.id }}/cancel" method="post"><button class="chip danger" type="submit">{{ t('cancel') }}</button></form>{% endif %}</div>{% endif %}
+</article>
+{% else %}<div class="empty">{{ icon('date') }}<p>{{ t('noTrips') }}</p><a class="primary" href="/">{{ t('searchParking') }}</a></div>{% endfor %}</div>
+{% endblock %}

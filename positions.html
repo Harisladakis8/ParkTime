@@ -1,0 +1,18 @@
+{% from "ui.html" import icon,price with context %}
+<section id="positions" data-selected="{{ selected or '' }}" data-count="{{ items|length }}">
+  <a class="availability" id="nearList" href="{{ url_for('pages.results', q=filters.get('q') or none) }}"><i aria-hidden="true"></i>
+    {% if filters.get('q') and not center %}{{ t('cityMissing') }}{% else %}
+      {{ t('availablePeriod' if period else 'availableNow') }} <b>{{ items|length }}</b>
+    {% endif %}
+  </a>
+  {% for l in items %}
+  <article class="card spot-preview" data-listing="{{ l.id }}" data-lat="{{ l.lat }}" data-lng="{{ l.lng }}"
+           data-price="{{ money(l.price) }}" data-title="{{ l.title }}" {% if selected != l.id %}hidden{% endif %}>
+    <a class="spot" href="{{ url_for('pages.detail', listing_id=l.id,start=requested_start or none,end=requested_end or none) }}">
+      <img src="{{ l.photos[0] }}" alt="" loading="lazy">
+      <span><b>{{ l.title }}</b><small>{{ t(l.kind) }}</small>{{ price(l.price) }}</span>{{ icon('chevron') }}
+    </a>
+    <button class="iconbtn" type="button" data-close-card aria-label="{{ t('close') }}">{{ icon('close') }}</button>
+  </article>
+  {% endfor %}
+</section>

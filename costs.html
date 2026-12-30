@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "ui.html" import icon with context %}
+{% block heading %}{{ t('myBills') }}{% endblock %}
+{% block content %}
+<section class="card totals"><div>{{ t('spent') }}<strong>{{ money(spent) }}</strong></div><div>{{ t('earned') }}<strong>{{ money(earned) }}</strong></div></section>
+<div class="grid">
+{% if spent %}{% set top = months|map(attribute=1)|max %}
+<section class="card stack"><h2>{{ t('byMonth') }}</h2>
+  <ul class="bars">{% for month,cents in months %}<li tabindex="0">
+    <span class="bar" style="height:{{ (cents/top*100)|round(1) }}%"><b class="{{ 'peak' if cents==top }}">{{ money(cents) }}</b></span>
+    <small data-month="{{ month }}">{{ month }}</small></li>{% endfor %}</ul></section>{% endif %}
+<section class="card"><h2>{{ t('history') }}</h2>
+{% for b in records %}<a class="row line" href="/spaces/{{ b.listing }}"><span><b>{{ b.title }}</b><small>{{ period(b.start,b.end) }}{% if b.income %} · {{ t('yourSpace') }}{% endif %}</small></span>
+<strong class="{{ 'plus' if b.income }}">{{ '+' if b.income }}{{ money(b.total) }}</strong></a>
+{% else %}<div class="empty">{{ icon('wallet') }}<p>{{ t('noCosts') }}</p></div>{% endfor %}</section></div>
+<p class="hint">{{ t('outside') }}</p>
+{% endblock %}

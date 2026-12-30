@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon with context %}
+{% block title %}{{ t('register' if joining else 'login') }} · ParkTime{% endblock %}
+{% block content %}
+<section class="login {{ 'joining' if joining }}" id="login">
+  <div class="login-scene">
+    {# The drawing shares the photo's coordinates, so the car stays on the painted road. #}
+    <svg viewBox="0 0 1050 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="city">
+        <image href="/skyline.webp" width="1050" height="700"/>
+        <g class="stars" fill="#d8f3ff"><circle cx="250" cy="150" r="2.2"/><circle cx="345" cy="235" r="1.6"/><circle cx="440" cy="120" r="1.8"/><circle cx="560" cy="205" r="2.4"/><circle cx="655" cy="105" r="1.7"/><circle cx="735" cy="250" r="2"/><circle cx="810" cy="165" r="2.3"/></g>
+        <path class="route" d="M-60 694C190 684 330 652 545 630"/>
+        <g class="bay"><path d="M462 611 636 594l34 42-196 19z"/></g>
+        <defs>
+          <linearGradient id="paint" x2="0" y2="1"><stop stop-color="#fbfdff"/><stop offset=".3" stop-color="#e3ecf3"/><stop offset=".47" stop-color="#aabdcc"/><stop offset=".53" stop-color="#f1f6fa"/><stop offset=".74" stop-color="#b3c4d1"/><stop offset="1" stop-color="#526a7e"/></linearGradient>
+          <linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#6d9fbd"/><stop offset=".35" stop-color="#1f3f58"/><stop offset="1" stop-color="#0a1a2a"/></linearGradient>
+          <linearGradient id="rim" x2="1" y2="1"><stop stop-color="#f4f8fb"/><stop offset="1" stop-color="#7f93a3"/></linearGradient>
+          <linearGradient id="beam"><stop stop-color="#ffe9a8" stop-opacity=".5"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+          <radialGradient id="red"><stop stop-color="#ff3b30" stop-opacity=".95"/><stop offset=".35" stop-color="#ff2a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff2020" stop-opacity="0"/></radialGradient>
+          <radialGradient id="shade"><stop offset=".55" stop-color="#010a18" stop-opacity=".8"/><stop offset="1" stop-color="#010a18" stop-opacity="0"/></radialGradient>
+        </defs>
+        {# Drawn at 1 m = 100 units (4.4 m long, ground at y 0), then scaled onto the road. #}
+        <g class="car"><g transform="translate(-88 10) scale(.4)">
+          <ellipse cx="222" cy="1" rx="250" ry="17" fill="url(#shade)"/>
+          <path class="beam" d="M428-74 850-128V22L428-58z" fill="url(#beam)"/>
+          <g class="brake"><ellipse cx="6" cy="-82" rx="130" ry="80" fill="url(#red)"/><ellipse cx="-60" cy="4" rx="150" ry="18" fill="url(#red)"/></g>
+          <g fill="#060d15"><circle cx="92" cy="-34" r="40"/><circle cx="357" cy="-34" r="40"/></g>
+          <g class="body">
+            <path d="M12-26C5-42 4-62 8-76 7-92 13-102 24-107 42-115 62-132 92-141 130-150 190-151 226-145 258-139 284-119 306-105 350-101 396-93 418-79 434-70 438-58 437-44 437-34 434-28 426-26L397-24A40 40 0 0 0 317-24L132-20A40 40 0 0 0 52-24Z" fill="url(#paint)"/>
+            <path d="M52-107C70-122 90-132 112-136 150-142 196-142 222-137 248-131 270-117 286-103L160-102Z" fill="url(#glass)"/>
+            <g fill="#06111d" opacity=".55"><path d="M126-103v-16q1-9 10-9t10 9l3 16zM212-103v-17q1-9 10-9t10 9l4 17z"/></g>
+            <path d="M118-135 96-106H112L136-138zM192-139 176-103H200L218-137z" fill="#cfeaf8" opacity=".2"/>
+            <path d="M166-141 169-102M100-133 92-106" stroke="#0a141e" stroke-width="7"/>
+            <path d="M50-107C70-124 90-134 112-138 150-144 196-144 223-139 250-132 272-117 289-102" fill="none" stroke="#24384a" stroke-width="2.5"/>
+            <path d="M96-143C132-150 190-150 224-144" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/>
+            <path d="M34-94C150-99 300-98 404-84" fill="none" stroke="#fff" stroke-width="2.5" opacity=".9"/><path d="M34-91C150-96 300-95 404-81" fill="none" stroke="#6d8496" stroke-width="1.5" opacity=".7"/>
+            <path d="M136-46C190-54 270-52 314-44" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+            <path d="M170-102C171-76 171-54 168-32M289-102C299-80 296-52 289-32M94-105C92-88 104-78 122-72 130-66 134-50 136-32M168-32H289" fill="none" stroke="#4a6072" stroke-width="1.8"/>
+            <path d="M112-84h22M184-85h22" stroke="#7d93a4" stroke-width="6" stroke-linecap="round"/><path d="M112-86h22M184-87h22" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M132-20 317-24 318-32 131-29ZM12-26 52-24 53-33 9-36ZM397-24 426-26 436-36 396-33Z" fill="#101c27"/>
+            <path d="M266-103q2-13 17-12 11 2 10 12-12 5-27 0Z" fill="#dfe8ef" stroke="#5c7284" stroke-width="1.5"/>
+            <path d="M396-85C414-82 427-74 432-63L409-68Q399-74 396-85Z" fill="#1b2b38"/><path d="M401-83C415-80 425-73 429-65" fill="none" stroke="#fff6d8" stroke-width="4" stroke-linecap="round"/>
+            <path d="M416-50 437-52 437-40 420-39Z" fill="#101c27"/>
+            <path d="M9-88C20-94 34-95 46-94L40-83 8-76Z" fill="#8f1016"/><path class="lamp" d="M9-88C20-94 34-95 46-94L40-83 8-76Z" fill="#ff3a2f"/>
+          </g>
+          {% for x in (92, 357) %}<g transform="translate({{ x }} -33)">
+            <circle r="33" fill="#0c1117"/><circle r="29" fill="none" stroke="#29323b" stroke-width="1.5"/><circle r="23" fill="#1a242e"/><circle r="15" fill="#5b6a76"/>
+            <path d="M-17-9A19 19 0 0 0-17 9L-10 6V-6Z" fill="#c8232b"/>
+            <g class="wheel">{% for angle in range(0, 360, 72) %}<path d="M-5-3-7-22H-2L0-7 2-22H7L5-3Z" fill="url(#rim)" transform="rotate({{ angle }})"/>{% endfor %}</g>
+            <circle r="23" fill="none" stroke="url(#rim)" stroke-width="2.5"/><circle r="4.5" fill="#dbe5ec" stroke="#51626f"/>
+          </g>{% endfor %}
+        </g></g>
+        <g transform="translate(556 540)"><g class="pin"><ellipse class="ring" cy="6" rx="36" ry="11"/><image href="/mark.svg" x="-52" y="-84" width="104" height="99"/></g></g>
+      </g>
+    </svg>
+    <div class="brand"><img src="/mark.svg" alt=""><span class="wordmark">Park<span>Time</span></span></div>
+  </div>
+
+  <div class="login-panel">
+    <nav class="tabs"><a href="/login" data-auth="login">{{ t('login') }}</a><a href="/register" data-auth="register">{{ t('register') }}</a></nav>
+    <h1><span class="if-login">{{ t('welcomeBack') }}</span><span class="if-join">{{ t('joinTitle') }}</span></h1>
+    <form id="authForm" class="stack" method="post" action="{{ '/register' if joining else '/login' }}">
+      <label class="field if-join"><span>{{ t('name') }}</span><span class="control">{{ icon('user') }}
+        <input name="name" autocomplete="name" maxlength="80" value="{{ full_name|default('') }}" required {{ '' if joining else 'disabled' }}></span></label>
+      <label class="field"><span>{{ t('email') }}</span><span class="control">{{ icon('mail') }}
+        <input type="email" name="email" autocomplete="username" maxlength="254" value="{{ email|default('') }}" required></span></label>
+      <label class="field"><span>{{ t('password') }}</span><span class="control">{{ icon('lock') }}
+        <input type="password" name="password" autocomplete="{{ 'new-password' if joining else 'current-password' }}" {% if joining %}minlength="8"{% endif %} maxlength="256" required>
+        <button class="eye" type="button" data-eye aria-label="{{ t('showPass') }}">{{ icon('eye') }}</button></span>
+        <small class="if-join">{{ t('passHint') }}</small></label>
+      {% if error %}<p role="alert" class="error">{{ t(error) }}</p>{% endif %}
+      <button class="primary" type="submit"><span class="if-login">{{ t('login') }}</span><span class="if-join">{{ t('register') }}</span>{{ icon('arrow') }}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

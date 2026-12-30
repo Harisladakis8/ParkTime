@@ -1,0 +1,29 @@
+{% from "ui.html" import icon with context -%}
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang.split('-')[0] in ['ar','fa','he','ur'] else 'ltr' }}" data-theme="{{ theme }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05264c"><title>{% block title %}ParkTime{% endblock %}</title>
+<script>{# Resolve the device theme before the first paint. #}
+if(document.documentElement.dataset.theme==="system")document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"</script>
+<link rel="icon" href="/mark.svg">
+{% if user %}<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">{% endif %}
+<link rel="stylesheet" href="/style.css"></head><body data-page="{{ screen }}" data-mode="{{ theme }}">
+{% if screen not in ['index','auth'] %}<header class="top">
+<a class="back" href="{% block back %}/{% endblock %}" aria-label="{{ t('back') }}">{{ icon('chevron') }}</a>
+<h1>{% block heading %}ParkTime{% endblock %}</h1><a href="/" aria-label="ParkTime"><img src="/mark.svg" alt="" width="36" height="34"></a>
+</header>{% endif %}
+<main id="main">{% block content %}{% endblock %}</main>
+{% if user %}<nav class="dock" aria-label="{{ t('navigation') }}">
+<a href="/" {% if screen in ['index','results','detail'] %}aria-current="page"{% endif %}>{{ icon('home') }}<span>{{ t('home') }}</span></a>
+<a href="/bookings" {% if screen in ['bookings','chat'] %}aria-current="page"{% endif %}>{{ icon('date') }}<span>{{ t('trips') }}</span></a>
+<a href="/publish" class="dock-add" aria-label="{{ t('publish') }}">{{ icon('publish-pin') }}</a>
+<a href="/costs" {% if screen=='costs' %}aria-current="page"{% endif %}>{{ icon('wallet') }}<span>{{ t('bills') }}</span></a>
+<a href="/profile" {% if screen=='profile' %}aria-current="page"{% endif %}>{{ icon('user') }}<span>{{ t('profileTab') }}</span></a>
+</nav>
+{% include "publish.html" %}{% endif %}
+<dialog id="picker"></dialog><div class="toast" id="toast" role="status" popover="manual"></div>
+<div hidden id="ui-labels">{% for key in ['network','choose','close','chooseDate','previous','next','clockTime','clockHour','minute','clear','apply','tilesOffline','pictures','removePhoto','coverPhoto','mapUpdated','addressMissing','geoFail','cancel','confirmCancel','cancelKeep','nearMe','nearYou','locating','pinNeeded','pinRough','aiPhoto','continue','publishOnMap','invalid','dates','busy','published','saved','booked'] %}<span data-key="{{ key }}">{{ t(key) }}</span>{% endfor %}</div>
+<script defer src="/controls.js"></script><script defer src="/interactions.js"></script>
+{% if user %}<script defer src="/vendor/leaflet/leaflet.js"></script><script defer src="/publish.js"></script>{% endif %}
+{% if screen=='index' %}<script defer src="/map-view.js"></script>{% endif %}
+</body></html>

@@ -1,0 +1,36 @@
+PRAGMA journal_mode = WAL;
+CREATE TABLE IF NOT EXISTS languages (
+ code TEXT PRIMARY KEY, version TEXT NOT NULL, labels TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE,
+ salt BLOB NOT NULL, digest BLOB NOT NULL, lang TEXT NOT NULL DEFAULT 'el',
+ theme TEXT NOT NULL DEFAULT 'light'
+);
+CREATE TABLE IF NOT EXISTS sessions (
+ token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), expires INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS listings (
+ id INTEGER PRIMARY KEY, owner INTEGER NOT NULL REFERENCES users(id), title TEXT NOT NULL,
+ street TEXT NOT NULL, area TEXT NOT NULL, city TEXT NOT NULL DEFAULT '', kind TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>0),
+ height REAL, lat REAL NOT NULL, lng REAL NOT NULL, description TEXT NOT NULL DEFAULT '',
+ available_from INTEGER, available_until INTEGER, sample TEXT, closed INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS photos (
+ id INTEGER PRIMARY KEY, listing INTEGER NOT NULL REFERENCES listings(id), data BLOB NOT NULL
+);
+CREATE INDEX IF NOT EXISTS photo_listing ON photos(listing);
+CREATE TABLE IF NOT EXISTS favorites (
+ user_id INTEGER REFERENCES users(id), listing INTEGER REFERENCES listings(id), PRIMARY KEY(user_id,listing)
+);
+CREATE TABLE IF NOT EXISTS bookings (
+ id INTEGER PRIMARY KEY, listing INTEGER NOT NULL REFERENCES listings(id),
+ renter INTEGER NOT NULL REFERENCES users(id), start INTEGER NOT NULL, end INTEGER NOT NULL,
+ total INTEGER NOT NULL, cancelled INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS booking_period ON bookings(listing,start,end);
+CREATE TABLE IF NOT EXISTS messages (
+ id INTEGER PRIMARY KEY, booking INTEGER NOT NULL REFERENCES bookings(id),
+ sender INTEGER NOT NULL REFERENCES users(id), body TEXT NOT NULL, sent INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS message_thread ON messages(booking,id);

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "ui.html" import icon,field,price,switch with context %}
+{% block title %}{{ l.title }} · ParkTime{% endblock %}
+{% block heading %}{{ t('details') }}{% endblock %}
+{% block content %}<div class="grid"><article class="card stack">
+<div class="gallery" tabindex="0">{% for photo in l.photos %}<a href="{{ photo }}" target="_blank" rel="noopener"><img src="{{ photo }}" alt="{{ l.title }} · {{ t('photo') }} {{ loop.index }}"></a>{% endfor %}</div>
+<div class="row"><h2>{{ l.title }}</h2><form action="/spaces/{{ l.id }}/favorite" method="post"><input type="hidden" name="save" value="{{ 0 if l.favorite else 1 }}"><button class="iconbtn heart" aria-pressed="{{ 'true' if l.favorite else 'false' }}" aria-label="{{ t('fav') }}">{{ icon('heart') }}</button></form></div>
+<p class="muted">{{ l.street }}, {{ l.area }}{% if l.city and l.city!=l.area %}, {{ l.city }}{% endif %}</p>
+<dl class="facts"><div><dt>{{ t('type') }}</dt><dd>{{ t(l.kind) }}</dd></div>{% if l.height %}<div><dt>{{ t('height') }}</dt><dd>{{ l.height }}</dd></div>{% endif %}
+<div><dt>{{ t('owner') }}</dt><dd>{{ l.owner_name }}</dd></div>
+{% if l.available_from %}<div><dt>{{ t('from') }}</dt><dd>{{ when(l.available_from) }}</dd></div>{% endif %}{% if l.available_until %}<div><dt>{{ t('until') }}</dt><dd>{{ when(l.available_until) }}</dd></div>{% endif %}</dl>
+{% if l.description %}<p>{{ l.description }}</p>{% endif %}
+<a class="chip" href="https://www.google.com/maps/search/?api=1&amp;query={{ l.lat }},{{ l.lng }}" target="_blank" rel="noopener">{{ icon('pin') }}{{ t('route') }}</a></article>
+<section class="card stack"><div class="row"><h2>{{ t('book') }}</h2>{{ price(l.price) }}</div>{% if user.id==l.owner %}<p>{{ t('own') }}</p>{{ switch(l) }}<small>{{ t('offHint') }}</small>{% elif l.closed %}<span class="tag closed">{{ t('listingOff') }}</span><p>{{ t('offNotice') }}</p>{% else %}
+<form id="bookForm" class="stack" action="/spaces/{{ l.id }}/reserve" method="post" data-rate="{{ l.price }}">
+<div class="two">{{ field('start','start','datetime-local',local_input(start),true) }}{{ field('end','end','datetime-local',local_input(end),true) }}</div>
+<p class="row">{{ t('total') }}<strong class="amount" id="quote">{{ money(quote) }}</strong></p><button class="primary" type="submit">{{ t('book') }}</button></form>{% endif %}</section></div>{% endblock %}

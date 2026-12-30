@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon with context %}
+{% block title %}{{ t('home') }} · ParkTime{% endblock %}
+{% block content %}
+<h1 class="sr">{{ t('home') }}</h1>
+<div id="mapHost" class="map" role="region" aria-label="{{ t('spaceMap') }}"
+     data-google-key="{{ map_key }}" data-map-id="{{ map_id }}"
+     data-lat="{{ center[0] if center else '' }}" data-lng="{{ center[1] if center else '' }}"
+     data-source="{{ url_for('pages.positions', **filters.to_dict()) }}">
+  {% if not center %}<img src="/athens-map.svg" alt="{{ t('offlineAthens') }}">{% endif %}
+  <a class="source" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+</div>
+<form role="search" class="city-search" method="get" action="/">
+  <span class="city-brand"><img src="/mark.svg" alt="ParkTime" width="38" height="38"></span>
+  <input type="search" name="q" aria-label="{{ t('citySearch') }}" placeholder="{{ t('citySearch') }}"
+         maxlength="120" value="{{ filters.get('q','') }}" enterkeyhint="search">
+  <button type="submit" aria-label="{{ t('search') }}">{{ icon('arrow') }}</button>
+</form>
+<button type="button" class="float" id="near">{{ icon('target') }}<span>{{ t('nearMe') }}</span></button>
+{% include "positions.html" %}
+<noscript><a class="list-fallback" href="{{ url_for('pages.results',q=filters.get('q','')) }}">{{ t('availableSpaces') }}</a></noscript>
+{% endblock %}

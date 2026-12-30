@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "ui.html" import icon,field with context %}
+{% block heading %}{{ t('myProfile') }}{% endblock %}
+{% block content %}
+<section class="card person"><span class="avatar">{{ user.name[0]|upper }}</span><div><h2>{{ user.name }}</h2><p>{{ user.email }}</p></div></section>
+<nav class="stats">
+<a class="card" href="/spaces?collection=mine">{{ icon('parking') }}<b>{{ mine }}</b>{{ t('mineListings') }}</a>
+<a class="card" href="/spaces?collection=saved">{{ icon('heart') }}<b>{{ saved }}</b>{{ t('fav') }}</a>
+<a class="card" href="/bookings">{{ icon('date') }}<b>{{ trips }}</b>{{ t('trips') }}</a></nav>
+<form id="settingsForm" class="grid" method="post" action="/profile">
+<section class="card stack"><fieldset><legend>{{ icon('moon') }}{{ t('theme') }}</legend>
+  <div class="themes">{% for mode in ('light','dark','system') %}<label><input class="sr" name="theme" type="radio" value="{{ mode }}" {% if mode==theme %}checked{% endif %}><i class="swatch {{ mode }}"></i>{{ t(mode) }}</label>{% endfor %}</div></fieldset>
+<fieldset><legend>{{ icon('globe') }}{{ t('language') }}</legend>
+  <div class="pills">{% for val,label in names.items() %}<label><input class="sr" name="lang" type="radio" value="{{ val }}" {% if lang==val %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</div></fieldset>
+{% if more %}<a class="chip" href="/profile?more=1">{{ t('moreLanguages') }}</a>{% endif %}</section>
+<section class="card stack"><h2>{{ icon('user') }}{{ t('accountDetails') }}</h2>
+{{ field('name','name',value=user.name,required=true,attrs='maxlength="80" autocomplete="name"') }}
+<button class="primary" type="submit">{{ t('save') }}</button></section></form>
+<form action="/logout" method="post"><button class="chip danger wide">{{ icon('exit') }}{{ t('logout') }}</button></form>
+{% endblock %}

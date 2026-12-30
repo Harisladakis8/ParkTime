@@ -1,0 +1,27 @@
+{% from "ui.html" import field,choices,icon with context %}
+<dialog id="publishSheet" class="sheet" aria-labelledby="publishTitle">
+<form id="publishForm" method="post" action="/publish" enctype="multipart/form-data" novalidate>
+  <header><h2 id="publishTitle">{{ t('offerSpace') }}</h2><button class="iconbtn" type="button" data-dismiss aria-label="{{ t('close') }}">{{ icon('close') }}</button></header>
+  <ol class="steps"><li>{{ t('stepPlace') }}</li><li>{{ t('stepSpace') }}</li><li>{{ t('stepPhotos') }}</li></ol>
+  <div class="sheet-body">
+    <fieldset>
+      <div class="pick"><div id="pickMap" class="map"></div><button type="button" class="float" data-locate>{{ icon('target') }}{{ t('nearMe') }}</button></div>
+      <small>{{ t('pinHint') }}</small>
+      <input type="hidden" name="lat"><input type="hidden" name="lng">
+      {{ field('street','street',required=true,attrs='maxlength="120"') }}
+      <div class="two">{{ field('district','area',required=true,attrs='maxlength="100"') }}{{ field('cityName','city',required=true,attrs='maxlength="100"') }}</div>
+    </fieldset>
+    <fieldset hidden>
+      {{ choices('type','kind',[('underground','underground'),('covered','covered'),('open','open')],'underground') }}
+      <div class="two">{{ field('rate','price','number',required=true,attrs='min="0.01" max="1000" step="0.01" inputmode="decimal" placeholder="3.50"') }}{{ field('height','height','number',attrs='min="0.5" max="10" step="0.01" inputmode="decimal" placeholder="2.10"') }}</div>
+      <label class="field"><span>{{ t('description') }}</span><textarea name="description" rows="3" maxlength="1200"></textarea></label>
+    </fieldset>
+    <fieldset hidden>
+      <div id="preview" class="photos"></div>
+      <label class="photo-drop">{{ icon('camera') }}<strong>{{ t('addPhotos') }}</strong><small>{{ t('photoLimit') }}</small><input class="sr" type="file" name="files" accept="image/*" multiple></label>
+      <div class="two">{{ field('from','available_from','datetime-local') }}{{ field('until','available_until','datetime-local') }}</div>
+      <small>{{ t('availHint') }}</small>
+    </fieldset>
+  </div>
+  <footer><p class="error" role="alert"></p><button class="secondary" type="button" data-prev hidden>{{ t('back') }}</button><button class="primary" type="submit">{{ t('continue') }}</button></footer>
+</form></dialog>

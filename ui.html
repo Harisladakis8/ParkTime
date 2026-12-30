@@ -1,0 +1,12 @@
+{% macro icon(name) -%}<svg class="ico" aria-hidden="true"><use href="/icons.svg#{{ name }}"></use></svg>{%- endmacro %}
+{% macro field(key,name,type='text',value='',required=false,attrs='') -%}
+<label class="field"><span>{{ t(key) }}</span><input type="{{ type }}" name="{{ name }}" value="{{ value if value is not none else '' }}" {% if required %}required{% endif %} {{ attrs|safe }}></label>
+{%- endmacro %}
+{% macro choices(title,name,options,selected) -%}
+<fieldset><legend>{{ t(title) }}</legend><div class="pills">{% for val,label in options %}
+<label><input class="sr" type="radio" name="{{ name }}" value="{{ val }}" {% if val==selected %}checked{% endif %}><span>{{ t(label) }}</span></label>{% endfor %}</div></fieldset>
+{%- endmacro %}
+{% macro switch(l, list=false) %}<form class="switch" action="/spaces/{{ l.id }}/closed" method="post"><input type="hidden" name="closed" value="{{ 0 if l.closed else 1 }}">{% if list %}<input type="hidden" name="list" value="1">{% endif %}
+<span class="tag {{ 'closed' if l.closed }}">{{ t('listingOff' if l.closed else 'listingOn') }}</span><button class="chip {{ '' if l.closed else 'danger' }}" type="submit">{{ t('turnOn' if l.closed else 'turnOff') }}</button></form>{% endmacro %}
+{% macro price(value) %}<strong class="price">{{ money(value) }} <small>/ {{ t('hour') }}</small></strong>{% endmacro %}
+

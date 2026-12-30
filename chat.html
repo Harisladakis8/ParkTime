@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% from "ui.html" import icon with context %}
+{% block heading %}{{ b.renter_name if b.owner==user.id else b.owner_name }}{% endblock %}
+{% block back %}/bookings{% endblock %}
+{% block content %}
+<section class="card stack"><small>{{ b.title }} · {{ t('chatHint') }}</small><div class="messages" id="messages" role="log" data-url="/bookings/{{ b.id }}/messages">{% include "messages.html" %}</div>
+<form class="say" method="post"><input name="body" maxlength="1500" required autocomplete="off" aria-label="{{ t('say') }}" placeholder="{{ t('say') }}"><button class="primary" aria-label="{{ t('send') }}">{{ icon('arrow') }}</button></form></section>{% endblock %}
